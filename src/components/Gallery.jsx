@@ -1,36 +1,33 @@
 import { motion } from 'framer-motion'
 import { useLang } from '../context/LanguageContext'
 
+const ease = [0.76, 0, 0.24, 1]
+
 const photos = [
   {
-    src: 'https://images.unsplash.com/photo-1621506289937-a8e4df240d0b?w=600&h=600&fit=crop&auto=format',
+    src: '/banana.png',
+    alt: { bg: 'Бананов милкшейк', en: 'Milkshake' },
+    cls: 'col-span-2 md:col-span-1 row-span-2',
+  },
+  {
+    src: '/detox.png',
+    alt: { bg: 'Зелено смути', en: 'Green smoothie' },
+    cls: 'col-span-1 row-span-1',
+  },
+  {
+    src: '/coffee.png',
+    alt: { bg: 'Ароматно Кафе', en: 'Coffee' },
+    cls: 'col-span-1 row-span-1',
+  },
+  {
+    src: '/sandwich.png',
+    alt: { bg: 'Сандвич', en: 'Sandwich' },
+    cls: 'col-span-1 row-span-1',
+  },
+  {
+    src: '/orange.png',
     alt: { bg: 'Прясно изцеден портокалов сок', en: 'Freshly squeezed orange juice' },
-    span: 'col-span-1 row-span-2',
-  },
-  {
-    src: 'https://images.unsplash.com/photo-1610970881699-44a5587cabec?w=600&h=400&fit=crop&auto=format',
-    alt: { bg: 'Зелен смути', en: 'Green smoothie' },
-    span: 'col-span-1 row-span-1',
-  },
-  {
-    src: 'https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=600&h=400&fit=crop&auto=format',
-    alt: { bg: 'Кафе капучино', en: 'Cappuccino coffee' },
-    span: 'col-span-1 row-span-1',
-  },
-  {
-    src: 'https://images.unsplash.com/photo-1568702846914-96b305d2aaeb?w=600&h=400&fit=crop&auto=format',
-    alt: { bg: 'Плодова салата', en: 'Fruit salad' },
-    span: 'col-span-1 row-span-1',
-  },
-  {
-    src: 'https://images.unsplash.com/photo-1528825871115-3581a5387919?w=600&h=400&fit=crop&auto=format',
-    alt: { bg: 'Смути с ягоди', en: 'Strawberry smoothie' },
-    span: 'col-span-1 row-span-1',
-  },
-  {
-    src: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=600&h=600&fit=crop&auto=format',
-    alt: { bg: 'Сандвич чабата', en: 'Ciabatta sandwich' },
-    span: 'col-span-1 row-span-2',
+    cls: 'col-span-1 row-span-1',
   },
 ]
 
@@ -38,45 +35,59 @@ export default function Gallery() {
   const { lang, tr } = useLang()
 
   return (
-    <section id="gallery" className="py-24 px-4 bg-fresh-50">
-      <div className="max-w-5xl mx-auto">
+    <section id="gallery" className="py-20 md:py-28 px-6 sm:px-10" style={{ background: 'var(--bg-alt)' }}>
+      <div className="max-w-6xl mx-auto">
+
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
+          initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-80px' }}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-12"
+          viewport={{ once: true, margin: '-60px' }}
+          transition={{ duration: 0.7, ease }}
+          className="mb-12"
         >
-          <h2 className="font-heading text-4xl sm:text-5xl font-bold text-gray-800 mb-4">
+          <span
+            className="text-[10px] tracking-[0.28em] uppercase block mb-4"
+            style={{ color: 'var(--ink-3)', fontFamily: 'Inter, sans-serif' }}
+          >
+            {tr.gallery.overline}
+          </span>
+          <h2
+            style={{
+              fontFamily: 'Cormorant Garamond, Georgia, serif',
+              fontSize: 'clamp(2.2rem, 5vw, 3.8rem)',
+              fontWeight: 300,
+              color: 'var(--ink)',
+              lineHeight: 1.1,
+            }}
+          >
             {tr.gallery.title}
           </h2>
-          <p className="text-gray-500 text-lg">{tr.gallery.subtitle}</p>
         </motion.div>
 
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-3 auto-rows-[200px]">
-          {photos.map((photo, i) => (
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-2 auto-rows-42.5 md:auto-rows-55">
+          {photos.map((p, i) => (
             <motion.div
               key={i}
-              initial={{ opacity: 0, scale: 0.95 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              viewport={{ once: true, margin: '-40px' }}
-              transition={{ duration: 0.5, delay: i * 0.08 }}
-              whileHover={{ scale: 1.02 }}
-              className={`relative overflow-hidden rounded-2xl group cursor-pointer ${photo.span}`}
+              initial={{ opacity: 0 }}
+              whileInView={{ opacity: 1 }}
+              viewport={{ once: true, margin: '-30px' }}
+              transition={{ duration: 0.6, delay: i * 0.07 }}
+              className={`relative overflow-hidden group cursor-pointer ${p.cls}`}
+              style={{ borderRadius: '16px' }}
             >
               <img
-                src={photo.src}
-                alt={lang === 'bg' ? photo.alt.bg : photo.alt.en}
+                src={p.src}
+                alt={lang === 'bg' ? p.alt.bg : p.alt.en}
                 loading="lazy"
-                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
               />
-              {/* Hover overlay */}
-              <div className="absolute inset-0 bg-linear-to-t from-black/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-              <div className="absolute bottom-3 left-3 right-3 translate-y-4 group-hover:translate-y-0 opacity-0 group-hover:opacity-100 transition-all duration-300">
-                <p className="text-white text-sm font-medium drop-shadow">
-                  {lang === 'bg' ? photo.alt.bg : photo.alt.en}
-                </p>
-              </div>
+              <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-all duration-300" />
+              <span
+                className="absolute bottom-4 left-4 text-[9px] tracking-[0.14em] uppercase font-medium opacity-0 group-hover:opacity-75 transition-opacity duration-300"
+                style={{ color: '#fff', fontFamily: 'Inter, sans-serif' }}
+              >
+                {lang === 'bg' ? p.alt.bg : p.alt.en}
+              </span>
             </motion.div>
           ))}
         </div>

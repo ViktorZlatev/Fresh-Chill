@@ -1,90 +1,143 @@
 import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Menu, X } from 'lucide-react'
+import { Menu, X, Sun, Moon } from 'lucide-react'
 import { useLang } from '../context/LanguageContext'
 
+const flags = { bg: '🇧🇬', en: '🇬🇧' }
+
+const scrollTo = (href) => {
+  const el = document.querySelector(href)
+  if (!el) return
+  const top = el.getBoundingClientRect().top + window.scrollY
+  window.scrollTo({ top, behavior: 'smooth' })
+}
+
 export default function Navbar() {
-  const { lang, toggle, tr } = useLang()
-  const [scrolled, setScrolled] = useState(false)
+  const { lang, dark, tr, toggleLang, toggleDark } = useLang()
+  const [scrolled,   setScrolled]   = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
+  const [isMobile,   setIsMobile]   = useState(false)
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 20)
-    window.addEventListener('scroll', onScroll)
-    return () => window.removeEventListener('scroll', onScroll)
+    const onScroll = () => setScrolled(window.scrollY > 50)
+    const onResize = () => setIsMobile(window.innerWidth < 768)
+    onScroll()
+    onResize()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onResize, { passive: true })
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onResize)
+    }
   }, [])
 
   const links = [
-    { href: '#about', label: tr.nav.about },
-    { href: '#menu', label: tr.nav.menu },
-    { href: '#gallery', label: tr.nav.gallery },
+    { href: '#about',    label: tr.nav.about    },
+    { href: '#menu',     label: tr.nav.menu     },
+    { href: '#gallery',  label: tr.nav.gallery  },
     { href: '#location', label: tr.nav.location },
   ]
 
-  const scrollTo = (href) => {
+  const go = (href) => {
     setMobileOpen(false)
-    document.querySelector(href)?.scrollIntoView({ behavior: 'smooth' })
+    setTimeout(() => scrollTo(href), 60)
   }
+
+  const nextLang = lang === 'bg' ? 'en' : 'bg'
+
+  // On mobile hero (not scrolled), everything is over a dark photo — use white
+  const onDarkPhoto = isMobile && !scrolled
+  const mobileIconColor = onDarkPhoto ? 'rgba(255,255,255,0.88)' : 'var(--ink-2)'
+  const mobileHamColor  = onDarkPhoto ? '#ffffff' : 'var(--ink)'
 
   return (
     <motion.nav
-      initial={{ y: -80 }}
-      animate={{ y: 0 }}
-      transition={{ duration: 0.6, ease: 'easeOut' }}
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        scrolled
-          ? 'bg-white/90 backdrop-blur-md shadow-sm border-b border-fresh-100'
-          : 'bg-transparent'
-      }`}
+      initial={{ opacity: 0, y: -10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.8, delay: 0.3 }}
+      className="fixed top-0 left-0 right-0 z-50 transition-all duration-500"
+      style={{
+        background: scrolled
+          ? (dark ? 'rgba(13,13,12,0.92)' : 'rgba(247,244,239,0.92)')
+          : 'transparent',
+        backdropFilter: scrolled ? 'blur(16px)' : 'none',
+        borderBottom: scrolled ? '1px solid var(--bd)' : '1px solid transparent',
+      }}
     >
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <div className="max-w-7xl mx-auto px-6 sm:px-10 flex items-center justify-between h-15.5">
+
         {/* Logo */}
         <button
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-          className="font-heading text-xl font-bold tracking-tight cursor-pointer"
+          className="cursor-pointer leading-none"
+          style={{ fontFamily: 'Cormorant Garamond, Georgia, serif', fontSize: '1.25rem', fontWeight: 500 }}
         >
-          <span className="text-fresh-500">Fresh</span>
-          <span className="text-zest-500 mx-1">&</span>
-          <span className="text-chill-400">Chill</span>
+          <span style={{ color: 'var(--fresh)' }}>F</span>
+          <span style={{ color: onDarkPhoto ? 'rgba(255,255,255,0.92)' : 'var(--ink)' }}>resh</span>
+          <span style={{ color: 'var(--zest)', margin: '0 2px' }}>&</span>
+          <span style={{ color: '#fbbf24' }}>C</span>
+          <span style={{ color: onDarkPhoto ? 'rgba(255,255,255,0.92)' : 'var(--ink)' }}>hill</span>
         </button>
 
-        {/* Desktop links */}
-        <div className="hidden md:flex items-center gap-8">
-          {links.map((link) => (
+        {/* Desktop nav */}
+        <div className="hidden md:flex items-center gap-9">
+          {links.map(l => (
             <button
-              key={link.href}
-              onClick={() => scrollTo(link.href)}
-              className="text-sm font-medium text-gray-600 hover:text-fresh-600 transition-colors duration-200 cursor-pointer"
+              key={l.href}
+              onClick={() => scrollTo(l.href)}
+              className="text-[11px] tracking-[0.14em] uppercase font-medium cursor-pointer transition-colors duration-200"
+              style={{ color: 'var(--ink-2)' }}
+              onMouseEnter={e => e.target.style.color = 'var(--ink)'}
+              onMouseLeave={e => e.target.style.color = 'var(--ink-2)'}
             >
-              {link.label}
+              {l.label}
             </button>
           ))}
 
-          {/* Language toggle */}
-          <button
-            onClick={toggle}
-            className="relative inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-fresh-200 bg-white hover:bg-fresh-50 transition-all duration-200 text-xs font-semibold text-fresh-700 cursor-pointer"
-          >
-            <span className={lang === 'bg' ? 'opacity-100' : 'opacity-40'}>BG</span>
-            <span className="text-gray-300">|</span>
-            <span className={lang === 'en' ? 'opacity-100' : 'opacity-40'}>EN</span>
-          </button>
+          <div className="flex items-center gap-4 ml-2 pl-5" style={{ borderLeft: '1px solid var(--bd)' }}>
+            <button
+              onClick={toggleLang}
+              className="text-[11px] tracking-[0.14em] uppercase font-light cursor-pointer transition-opacity duration-200 hover:opacity-60"
+              style={{ color: 'var(--fresh)', fontFamily: 'Inter, sans-serif' }}
+              aria-label="Switch language"
+            >
+              {nextLang}
+            </button>
+            <button
+              onClick={toggleDark}
+              className="cursor-pointer transition-opacity duration-200 hover:opacity-60 flex items-center"
+              style={{ color: '#fbbf24' }}
+              aria-label="Toggle dark mode"
+            >
+              {dark ? <Sun size={15} /> : <Moon size={15} />}
+            </button>
+          </div>
         </div>
 
-        {/* Mobile: lang + burger */}
-        <div className="md:hidden flex items-center gap-3">
+        {/* Mobile controls */}
+        <div className="md:hidden flex items-center gap-4">
           <button
-            onClick={toggle}
-            className="px-2.5 py-1 rounded-full border border-fresh-200 bg-white text-xs font-semibold text-fresh-700 cursor-pointer"
+            onClick={toggleLang}
+            className="flex items-center gap-1.5 cursor-pointer transition-opacity duration-200 hover:opacity-60"
           >
-            {lang === 'bg' ? 'EN' : 'BG'}
+            <span style={{ fontSize: '15px', lineHeight: 1 }}>{flags[nextLang]}</span>
+            <span className="text-[11px] uppercase font-light" style={{ color: mobileIconColor, fontFamily: 'Inter, sans-serif' }}>
+              {nextLang}
+            </span>
+          </button>
+          <button
+            onClick={toggleDark}
+            className="cursor-pointer transition-opacity duration-200 hover:opacity-60"
+            style={{ color: mobileIconColor }}
+          >
+            {dark ? <Sun size={15} /> : <Moon size={15} />}
           </button>
           <button
             onClick={() => setMobileOpen(o => !o)}
-            className="p-2 text-gray-600 cursor-pointer"
-            aria-label="Toggle menu"
+            className="cursor-pointer"
+            style={{ color: mobileHamColor }}
           >
-            {mobileOpen ? <X size={22} /> : <Menu size={22} />}
+            {mobileOpen ? <X size={20} /> : <Menu size={20} />}
           </button>
         </div>
       </div>
@@ -96,17 +149,24 @@ export default function Navbar() {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.25 }}
-            className="md:hidden bg-white/95 backdrop-blur-md border-t border-fresh-100 overflow-hidden"
+            transition={{ duration: 0.22 }}
+            className="md:hidden overflow-hidden"
+            style={{
+              background: dark ? 'rgba(13,13,12,0.52)' : 'rgba(247,244,239,0.52)',
+              backdropFilter: 'blur(28px)',
+              WebkitBackdropFilter: 'blur(28px)',
+              borderTop: '1px solid var(--bd)',
+            }}
           >
-            <div className="px-4 py-4 flex flex-col gap-4">
-              {links.map((link) => (
+            <div className="px-6 py-7 flex flex-col gap-6">
+              {links.map(l => (
                 <button
-                  key={link.href}
-                  onClick={() => scrollTo(link.href)}
-                  className="text-base font-medium text-gray-700 hover:text-fresh-600 text-left transition-colors duration-200 cursor-pointer"
+                  key={l.href}
+                  onClick={() => go(l.href)}
+                  className="text-[13px] tracking-[0.18em] uppercase font-medium text-left cursor-pointer"
+                  style={{ color: 'var(--ink-2)' }}
                 >
-                  {link.label}
+                  {l.label}
                 </button>
               ))}
             </div>

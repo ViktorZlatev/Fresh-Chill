@@ -1,85 +1,158 @@
 import { motion } from 'framer-motion'
-import { Leaf, CupSoda, HeartPulse } from 'lucide-react'
 import { useLang } from '../context/LanguageContext'
 
-const icons = [Leaf, CupSoda, HeartPulse]
-const colors = [
-  { bg: 'bg-fresh-100', icon: 'text-fresh-600', border: 'border-fresh-200' },
-  { bg: 'bg-zest-100', icon: 'text-zest-500', border: 'border-zest-200' },
-  { bg: 'bg-chill-100', icon: 'text-chill-500', border: 'border-chill-200' },
+const ease = [0.76, 0, 0.24, 1]
+
+const features = [
+  { accent: 'var(--fresh)', bg: 'rgba(34,197,94,0.07)',  border: 'rgba(34,197,94,0.2)'  },
+  { accent: 'var(--zest)',  bg: 'rgba(249,115,22,0.07)', border: 'rgba(249,115,22,0.2)' },
+  { accent: 'var(--chill)', bg: 'rgba(56,189,248,0.07)', border: 'rgba(56,189,248,0.2)' },
 ]
+
+const cardHover = {
+  rest: { y: 0, scale: 1 },
+  hover: { y: -7, scale: 1.02 },
+}
+const spring = { type: 'spring', stiffness: 280, damping: 22 }
 
 export default function About() {
   const { tr } = useLang()
 
   return (
-    <section id="about" className="py-24 px-4">
-      <div className="max-w-5xl mx-auto">
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
+    <section id="about" style={{ background: 'var(--bg-alt)' }}>
+
+      {/* Slogan stripe */}
+      <div
+        className="overflow-hidden py-10 md:py-20"
+        style={{ borderTop: '1px solid var(--bd)', borderBottom: '1px solid var(--bd)' }}
+      >
+        <motion.p
+          initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-80px' }}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-10"
+          viewport={{ once: true, margin: '-60px' }}
+          transition={{ duration: 0.8, ease }}
+          className="text-center px-6"
+          style={{
+            fontFamily: 'Cormorant Garamond, Georgia, serif',
+            fontSize: 'clamp(1.5rem, 4.5vw, 3.5rem)',
+            fontWeight: 300,
+            lineHeight: 1.15,
+            color: 'var(--ink)',
+          }}
         >
-          <h2 className="font-heading text-4xl sm:text-5xl font-bold text-gray-800 mb-4">
+          if you{' '}
+          <em style={{ color: 'var(--fresh)', fontStyle: 'italic' }}>DREAM</em>
+          {' '}it —{' '}
+          you can{' '}
+          <em style={{ color: 'var(--zest)', fontStyle: 'italic' }}>DO</em>
+          {' '}it
+        </motion.p>
+      </div>
+
+      <div className="max-w-6xl mx-auto px-6 sm:px-10 py-14 md:py-28">
+
+        {/* Header card */}
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: '-60px' }}
+          transition={{ duration: 0.7, ease }}
+          variants={cardHover}
+          initial="rest"
+          whileHover="hover"
+          transition={spring}
+          className="mb-8 p-6 md:p-14 cursor-default"
+          style={{
+            background: 'var(--card)',
+            border: '1px solid var(--bd)',
+            borderRadius: '20px',
+          }}
+        >
+          <span
+            className="text-[10px] tracking-[0.28em] uppercase block mb-5"
+            style={{ color: 'var(--ink-3)', fontFamily: 'Inter, sans-serif' }}
+          >
+            {tr.about.overline}
+          </span>
+          <h2
+            className="mb-6"
+            style={{
+              fontFamily: 'Cormorant Garamond, Georgia, serif',
+              fontSize: 'clamp(1.7rem, 4vw, 3rem)',
+              fontWeight: 300,
+              color: 'var(--ink)',
+              lineHeight: 1.2,
+            }}
+          >
             {tr.about.title}
           </h2>
-          <p className="text-gray-500 text-lg max-w-xl mx-auto leading-relaxed">
+          <p
+            style={{
+              color: 'var(--ink-2)',
+              fontSize: '15px',
+              lineHeight: 1.85,
+              fontWeight: 300,
+              fontFamily: 'Inter, sans-serif',
+              maxWidth: '560px',
+            }}
+          >
             {tr.about.subtitle}
           </p>
         </motion.div>
 
-        {/* Slogan */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.96 }}
-          whileInView={{ opacity: 1, scale: 1 }}
-          viewport={{ once: true, margin: '-60px' }}
-          transition={{ duration: 0.7, delay: 0.1 }}
-          className="relative text-center mb-16 py-8 px-6"
-        >
-          {/* Decorative line left */}
-          <div className="absolute left-0 top-1/2 -translate-y-1/2 hidden sm:block w-1/4 h-px bg-gradient-to-r from-transparent to-fresh-200" />
-          {/* Decorative line right */}
-          <div className="absolute right-0 top-1/2 -translate-y-1/2 hidden sm:block w-1/4 h-px bg-gradient-to-l from-transparent to-fresh-200" />
-
-          <p className="font-heading text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight leading-snug">
-            <span className="text-gray-400 font-light italic text-xl sm:text-2xl block mb-1">"</span>
-            <span className="text-gray-700">if you </span>
-            <span className="text-fresh-500">DREAM</span>
-            <span className="text-gray-700"> it you can </span>
-            <span className="text-zest-500">DO</span>
-            <span className="text-gray-700"> it</span>
-            <span className="text-gray-400 font-light italic text-xl sm:text-2xl">"</span>
-          </p>
-        </motion.div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {tr.about.cards.map((card, i) => {
-            const Icon = icons[i]
-            const c = colors[i]
-            return (
-              <motion.div
-                key={i}
-                initial={{ opacity: 0, y: 40 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: '-60px' }}
-                transition={{ duration: 0.5, delay: i * 0.15 }}
-                whileHover={{ y: -6 }}
-                className={`rounded-2xl p-8 border ${c.border} bg-white shadow-sm hover:shadow-md transition-all duration-300 cursor-default`}
+        {/* Feature cards */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {tr.about.features.map((feat, i) => (
+            <motion.div
+              key={i}
+              initial={{ opacity: 0, y: 28 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: '-40px' }}
+              transition={{ duration: 0.6, delay: i * 0.1, ease }}
+              variants={cardHover}
+              whileHover="hover"
+              whileTap={{ scale: 0.98 }}
+              className="relative p-5 md:p-8 cursor-default"
+              style={{
+                background: features[i].bg,
+                border: `1px solid ${features[i].border}`,
+                borderRadius: '20px',
+              }}
+            >
+              {/* Number */}
+              <span
+                className="block mb-5"
+                style={{
+                  fontFamily: 'Cormorant Garamond, Georgia, serif',
+                  fontSize: '2.5rem',
+                  fontWeight: 300,
+                  lineHeight: 1,
+                  color: features[i].accent,
+                  opacity: 0.35,
+                }}
               >
-                <div className={`w-12 h-12 rounded-xl ${c.bg} flex items-center justify-center mb-5`}>
-                  <Icon size={24} className={c.icon} />
-                </div>
-                <h3 className="font-heading text-xl font-semibold text-gray-800 mb-3">
-                  {card.title}
-                </h3>
-                <p className="text-gray-500 leading-relaxed text-sm">
-                  {card.desc}
-                </p>
-              </motion.div>
-            )
-          })}
+                0{i + 1}
+              </span>
+
+              <p
+                className="text-[11px] font-semibold tracking-[0.14em] uppercase mb-3"
+                style={{ color: features[i].accent, fontFamily: 'Inter, sans-serif' }}
+              >
+                {feat.title}
+              </p>
+              <p
+                style={{
+                  color: 'var(--ink-2)',
+                  fontSize: '13px',
+                  lineHeight: 1.8,
+                  fontWeight: 300,
+                  fontFamily: 'Inter, sans-serif',
+                }}
+              >
+                {feat.desc}
+              </p>
+            </motion.div>
+          ))}
         </div>
       </div>
     </section>

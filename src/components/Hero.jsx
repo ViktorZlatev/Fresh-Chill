@@ -1,188 +1,261 @@
-import { motion } from 'framer-motion'
-import { ChevronDown, Sparkles } from 'lucide-react'
+import { useRef } from 'react'
+import { motion, useScroll, useTransform } from 'framer-motion'
+import { ArrowRight } from 'lucide-react'
 import { useLang } from '../context/LanguageContext'
 
-const FloatingBlob = ({ className }) => (
-  <div className={`absolute rounded-full blur-3xl opacity-25 pointer-events-none ${className}`} />
-)
+const ease = [0.76, 0, 0.24, 1]
 
-/* Clean SVG geometric decorations — brand-coloured, no emojis */
-const decorations = [
-  // Large ring — top left
-  {
-    style: { top: '12%', left: '5%' },
-    delay: 0,
-    svg: (
-      <svg width="80" height="80" viewBox="0 0 80 80" fill="none">
-        <circle cx="40" cy="40" r="34" stroke="#4ade80" strokeWidth="6" strokeDasharray="18 10" />
-      </svg>
-    ),
-  },
-  // Solid disc — top right
-  {
-    style: { top: '18%', right: '8%' },
-    delay: 1.2,
-    svg: (
-      <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
-        <circle cx="24" cy="24" r="24" fill="#7dd3fc" opacity="0.55" />
-      </svg>
-    ),
-  },
-  // Arc / crescent — bottom left
-  {
-    style: { bottom: '22%', left: '7%' },
-    delay: 0.6,
-    svg: (
-      <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
-        <path d="M8 56 A34 34 0 0 1 56 8" stroke="#f97316" strokeWidth="7" strokeLinecap="round" />
-      </svg>
-    ),
-  },
-  // Rotated square / diamond — bottom right
-  {
-    style: { bottom: '20%', right: '6%' },
-    delay: 2,
-    svg: (
-      <svg width="52" height="52" viewBox="0 0 52 52" fill="none">
-        <rect x="10" y="10" width="32" height="32" rx="4" fill="#4ade80" opacity="0.35" transform="rotate(45 26 26)" />
-      </svg>
-    ),
-  },
-  // Thin ring — mid left
-  {
-    style: { top: '55%', left: '12%' },
-    delay: 3,
-    svg: (
-      <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
-        <circle cx="18" cy="18" r="14" stroke="#38bdf8" strokeWidth="3" />
-      </svg>
-    ),
-  },
-  // Plus / cross mark — mid right
-  {
-    style: { top: '42%', right: '5%' },
-    delay: 1.8,
-    svg: (
-      <svg width="30" height="30" viewBox="0 0 30 30" fill="none">
-        <line x1="15" y1="2" x2="15" y2="28" stroke="#f97316" strokeWidth="4" strokeLinecap="round" />
-        <line x1="2" y1="15" x2="28" y2="15" stroke="#f97316" strokeWidth="4" strokeLinecap="round" />
-      </svg>
-    ),
-  },
-  // Small filled dot cluster — top center-right
-  {
-    style: { top: '28%', right: '22%' },
-    delay: 0.4,
-    svg: (
-      <svg width="32" height="18" viewBox="0 0 32 18" fill="none">
-        <circle cx="4"  cy="9" r="4" fill="#4ade80" opacity="0.6" />
-        <circle cx="16" cy="9" r="4" fill="#7dd3fc" opacity="0.6" />
-        <circle cx="28" cy="9" r="4" fill="#f97316" opacity="0.6" />
-      </svg>
-    ),
-  },
-]
+const PANEL_BG = [
+  'radial-gradient(ellipse at 12% 82%, rgba(56,189,248,0.11) 0%, transparent 48%)',
+  '#F0EDE7',
+].join(', ')
+
+const IMG_SRC = 'https://images.unsplash.com/photo-1622597467836-f3285f2131b8?w=900&h=1300&fit=crop&auto=format'
+
+const Orb = ({ color, w, style }) => (
+  <div
+    aria-hidden
+    className="absolute rounded-full pointer-events-none select-none"
+    style={{
+      width: w,
+      height: w,
+      background: `radial-gradient(circle at 38% 36%, ${color}, transparent 65%)`,
+      filter: 'blur(70px)',
+      ...style,
+    }}
+  />
+)
 
 export default function Hero() {
   const { tr } = useLang()
+  const ref = useRef(null)
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })
+  const imgY = useTransform(scrollYProgress, [0, 1], ['0%', '18%'])
 
-  const scrollToMenu = () =>
-    document.querySelector('#menu')?.scrollIntoView({ behavior: 'smooth' })
+  const titleWords = [
+    { word: tr.hero.title1, color: 'var(--fresh)' },
+    { word: tr.hero.title2, color: 'var(--zest)'  },
+    { word: tr.hero.title3, color: 'var(--chill)' },
+  ]
 
   return (
-    <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
-      {/* Animated gradient background */}
-      <div
-        className="absolute inset-0 animate-gradient"
-        style={{
-          background: 'linear-gradient(135deg, #dcfce7, #f0fdf4, #e0f2fe, #fff7ed, #f0fdf4, #bae6fd)',
-        }}
-      />
+    <section
+      ref={ref}
+      className="relative overflow-hidden"
+      style={{ height: '100svh', minHeight: '580px' }}
+    >
 
-      {/* Soft colour blobs */}
-      <FloatingBlob className="w-[480px] h-[480px] bg-fresh-300 top-0 -left-32 animate-float-slow" />
-      <FloatingBlob className="w-80 h-80 bg-chill-200 top-16 -right-16 animate-float-slow" style={{ animationDelay: '2s' }} />
-      <FloatingBlob className="w-72 h-72 bg-zest-200 bottom-16 left-1/3 animate-float-slow" style={{ animationDelay: '4s' }} />
-
-      {/* SVG geometric decorations */}
-      {decorations.map((d, i) => (
-        <motion.div
-          key={i}
-          className="absolute pointer-events-none select-none"
-          style={d.style}
-          animate={{ y: [0, -12, 0], rotate: [0, i % 2 === 0 ? 8 : -8, 0] }}
-          transition={{ repeat: Infinity, duration: 5 + i * 0.7, delay: d.delay, ease: 'easeInOut' }}
-          aria-hidden="true"
-        >
-          {d.svg}
-        </motion.div>
-      ))}
-
-      {/* Content */}
-      <div className="relative z-10 text-center px-4 max-w-4xl mx-auto">
-        {/* Badge */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2, duration: 0.6 }}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/70 backdrop-blur-sm border border-fresh-200 text-fresh-700 text-sm font-medium mb-6 shadow-sm"
-        >
-          <Sparkles size={14} className="text-zest-500" />
-          {tr.hero.badge}
-        </motion.div>
-
-        {/* Title */}
-        <motion.h1
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.4, duration: 0.7 }}
-          className="font-heading text-7xl sm:text-8xl md:text-9xl font-bold leading-none tracking-tight mb-6"
-          style={{ fontFamily: 'Lora, Georgia, serif' }}
-        >
-          <span className="text-fresh-500 drop-shadow-sm">{tr.hero.title1}</span>
-          <span className="text-zest-500 mx-3 drop-shadow-sm">{tr.hero.title2}</span>
-          <span className="text-chill-400 drop-shadow-sm">{tr.hero.title3}</span>
-        </motion.h1>
-
-        {/* Subtitle */}
-        <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.6, duration: 0.6 }}
-          className="text-gray-600 text-lg sm:text-xl max-w-xl mx-auto mb-10 leading-relaxed font-light"
-        >
-          {tr.hero.subtitle}
-        </motion.p>
-
-        {/* CTA */}
-        <motion.button
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: 0.8, duration: 0.5 }}
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.97 }}
-          onClick={scrollToMenu}
-          className="px-8 py-4 rounded-full bg-fresh-500 text-white font-semibold text-base shadow-lg shadow-fresh-200 hover:bg-fresh-600 transition-all duration-200 cursor-pointer"
-        >
-          {tr.hero.cta}
-        </motion.button>
+      {/* ── MOBILE: full-bleed photo background ── */}
+      <div className="md:hidden absolute inset-0">
+        <motion.img
+          src={IMG_SRC}
+          alt="Fresh pressed juices"
+          loading="eager"
+          className="absolute inset-0 w-full h-full object-cover"
+          style={{ y: imgY, scale: 1.08 }}
+        />
+        <div
+          className="absolute inset-0"
+          style={{
+            background: 'linear-gradient(to bottom, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.08) 22%, rgba(0,0,0,0.38) 55%, rgba(0,0,0,0.88) 100%)',
+          }}
+        />
       </div>
 
-      {/* Scroll indicator */}
+      {/* ── MOBILE: content ── */}
+      <div className="md:hidden relative z-10 flex flex-col h-full px-7 pt-24 pb-12">
+
+        {/* Title — centered, large */}
+        <div className="flex-1 flex flex-col justify-center">
+          {titleWords.map(({ word, color }, i) => (
+            <div key={word} className="overflow-hidden">
+              <motion.div
+                initial={{ y: '110%' }}
+                animate={{ y: '0%' }}
+                transition={{ delay: 0.55 + i * 0.13, duration: 0.9, ease }}
+                style={{
+                  fontFamily: 'Cormorant Garamond, Georgia, serif',
+                  fontSize: 'clamp(4.8rem, 24vw, 8.5rem)',
+                  fontWeight: 600,
+                  lineHeight: 0.86,
+                  color,
+                }}
+              >
+                {word}
+              </motion.div>
+            </div>
+          ))}
+        </div>
+
+        {/* Bottom: divider + subtitle + CTAs */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 1.2, duration: 0.65 }}
+        >
+          <div className="w-8 h-px mb-5" style={{ background: 'rgba(255,255,255,0.22)' }} />
+          <p
+            className="text-[13px] leading-[1.75] font-light mb-7"
+            style={{ color: 'rgba(255,255,255,0.6)', fontFamily: 'Inter, sans-serif', maxWidth: '265px' }}
+          >
+            {tr.hero.subtitle}
+          </p>
+          <div className="flex flex-wrap gap-3">
+            <button
+              onClick={() => document.querySelector('#menu')?.scrollIntoView({ behavior: 'smooth' })}
+              className="flex items-center gap-2.5 px-6 py-3 text-[11px] tracking-[0.12em] uppercase font-semibold text-white cursor-pointer transition-all duration-200 hover:opacity-90 active:scale-[0.98]"
+              style={{ background: 'var(--fresh)', borderRadius: '2px', fontFamily: 'Inter, sans-serif' }}
+            >
+              {tr.hero.cta}
+              <ArrowRight size={12} />
+            </button>
+            <button
+              onClick={() => document.querySelector('#location')?.scrollIntoView({ behavior: 'smooth' })}
+              className="px-6 py-3 text-[11px] tracking-[0.12em] uppercase font-medium cursor-pointer"
+              style={{ border: '1px solid rgba(255,255,255,0.28)', borderRadius: '2px', color: 'rgba(255,255,255,0.72)', fontFamily: 'Inter, sans-serif' }}
+            >
+              {tr.hero.cta2}
+            </button>
+          </div>
+        </motion.div>
+      </div>
+
+      {/* ── DESKTOP: split layout wrapper ── */}
+      <div className="hidden md:flex absolute inset-0">
+
+        {/* Left text panel — 58% */}
+        <div
+          className="relative flex flex-col justify-end pb-14 pl-16 lg:pl-24 pr-6 w-[58%]"
+          style={{ background: PANEL_BG }}
+        >
+          <Orb color="rgba(56,189,248,0.18)" w="340px" style={{ bottom: '6%', left: '-60px', opacity: 0.6 }} />
+
+          {/* Title */}
+          <div className="relative z-10 mb-9">
+            {titleWords.map(({ word, color }, i) => (
+              <div key={word} className="overflow-hidden">
+                <motion.div
+                  initial={{ y: '110%' }}
+                  animate={{ y: '0%' }}
+                  transition={{ delay: 0.6 + i * 0.13, duration: 0.9, ease }}
+                  style={{
+                    fontFamily: 'Cormorant Garamond, Georgia, serif',
+                    fontSize: 'clamp(2.6rem, 9vw, 8.5rem)',
+                    fontWeight: 600,
+                    lineHeight: 0.88,
+                    color,
+                  }}
+                >
+                  {word}
+                </motion.div>
+              </div>
+            ))}
+          </div>
+
+          {/* Hairline divider */}
+          <motion.div
+            initial={{ scaleX: 0 }}
+            animate={{ scaleX: 1 }}
+            transition={{ delay: 1.05, duration: 0.55, ease: 'easeOut' }}
+            className="w-12 h-px mb-7 origin-left relative z-10"
+            style={{ background: 'rgba(30,28,24,0.14)' }}
+          />
+
+          {/* Subtitle */}
+          <motion.p
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 1.15, duration: 0.6 }}
+            className="relative z-10 text-[14px] leading-[1.8] max-w-72.5 mb-10 font-light"
+            style={{ color: 'rgba(30,28,24,0.52)', fontFamily: 'Inter, sans-serif' }}
+          >
+            {tr.hero.subtitle}
+          </motion.p>
+
+          {/* CTAs */}
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 1.3, duration: 0.5 }}
+            className="flex flex-wrap items-center gap-4 relative z-10"
+          >
+            <button
+              onClick={() => document.querySelector('#menu')?.scrollIntoView({ behavior: 'smooth' })}
+              className="group flex items-center gap-2.5 px-6 py-3 text-[11px] tracking-[0.12em] uppercase font-semibold text-white cursor-pointer transition-all duration-200 hover:opacity-90 active:scale-[0.98]"
+              style={{ background: 'var(--fresh)', borderRadius: '2px', fontFamily: 'Inter, sans-serif' }}
+            >
+              {tr.hero.cta}
+              <ArrowRight size={12} className="transition-transform duration-200 group-hover:translate-x-1" />
+            </button>
+            <button
+              onClick={() => document.querySelector('#location')?.scrollIntoView({ behavior: 'smooth' })}
+              className="px-6 py-3 text-[11px] tracking-[0.12em] uppercase font-medium cursor-pointer transition-all duration-200"
+              style={{ border: '1px solid rgba(30,28,24,0.18)', borderRadius: '2px', color: 'rgba(30,28,24,0.55)', fontFamily: 'Inter, sans-serif' }}
+              onMouseEnter={e => { e.target.style.borderColor = 'rgba(30,28,24,0.4)'; e.target.style.color = 'rgba(30,28,24,0.85)' }}
+              onMouseLeave={e => { e.target.style.borderColor = 'rgba(30,28,24,0.18)'; e.target.style.color = 'rgba(30,28,24,0.55)' }}
+            >
+              {tr.hero.cta2}
+            </button>
+          </motion.div>
+        </div>
+      </div>
+
+      {/* ── DESKTOP: photo panel (right 42%) ── */}
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ delay: 1.5 }}
-        className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1 text-gray-400 cursor-pointer"
-        onClick={() => document.querySelector('#about')?.scrollIntoView({ behavior: 'smooth' })}
+        transition={{ delay: 0.15, duration: 1.5 }}
+        className="hidden md:block absolute right-0 top-0 w-[42%] h-full overflow-hidden"
       >
-        <span className="text-xs font-medium tracking-wide">{tr.hero.scroll}</span>
+        <motion.img
+          src={IMG_SRC}
+          alt="Fresh pressed juices"
+          loading="eager"
+          className="absolute inset-0 w-full h-full object-cover photo-kb"
+          style={{ y: imgY, scale: 1.08 }}
+        />
+        <div
+          className="absolute inset-0"
+          style={{ background: 'linear-gradient(to right, rgba(240,237,231,0.72) 0%, rgba(240,237,231,0.15) 28%, transparent 52%)' }}
+        />
+        <span
+          className="absolute bottom-7 right-6 text-[9px] tracking-[0.22em] uppercase"
+          style={{ color: 'rgba(255,255,255,0.3)', fontFamily: 'Inter, sans-serif' }}
+        >
+          Freshly pressed · Every day
+        </span>
+      </motion.div>
+
+      {/* ── Scroll indicator — mobile (white) ── */}
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 2.0, duration: 0.6 }}
+        className="md:hidden absolute bottom-8 left-1/2 -translate-x-1/2 cursor-pointer"
+        onClick={() => document.querySelector('#featured')?.scrollIntoView({ behavior: 'smooth' })}
+      >
         <motion.div
           animate={{ y: [0, 6, 0] }}
-          transition={{ repeat: Infinity, duration: 1.5, ease: 'easeInOut' }}
-        >
-          <ChevronDown size={20} />
-        </motion.div>
+          transition={{ repeat: Infinity, duration: 2.2, ease: 'easeInOut' }}
+          className="w-px h-8"
+          style={{ background: 'linear-gradient(to bottom, rgba(255,255,255,0.45), rgba(255,255,255,0.04))' }}
+        />
+      </motion.div>
+
+      {/* ── Scroll indicator — desktop (dark) ── */}
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 2.0, duration: 0.6 }}
+        className="hidden md:flex absolute bottom-8 left-1/2 -translate-x-1/2 flex-col items-center cursor-pointer"
+        onClick={() => document.querySelector('#featured')?.scrollIntoView({ behavior: 'smooth' })}
+      >
+        <motion.div
+          animate={{ y: [0, 6, 0] }}
+          transition={{ repeat: Infinity, duration: 2.2, ease: 'easeInOut' }}
+          className="w-px h-8"
+          style={{ background: 'linear-gradient(to bottom, rgba(30,28,24,0.2), rgba(30,28,24,0.04))' }}
+        />
       </motion.div>
     </section>
   )

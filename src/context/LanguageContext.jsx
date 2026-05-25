@@ -1,16 +1,33 @@
-import { createContext, useContext, useState } from 'react'
+import { createContext, useContext, useState, useEffect } from 'react'
 import { t } from '../data/translations'
 
-const LanguageContext = createContext(null)
+const Ctx = createContext(null)
 
 export function LanguageProvider({ children }) {
   const [lang, setLang] = useState('bg')
-  const toggle = () => setLang(l => l === 'bg' ? 'en' : 'bg')
+  const [dark, setDark] = useState(() => {
+    if (typeof window === 'undefined') return false
+    const saved = localStorage.getItem('fc-dark')
+    if (saved !== null) return saved === 'true'
+    return window.matchMedia('(prefers-color-scheme: dark)').matches
+  })
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', dark)
+    localStorage.setItem('fc-dark', String(dark))
+  }, [dark])
+
   return (
-    <LanguageContext.Provider value={{ lang, toggle, tr: t[lang] }}>
+    <Ctx.Provider value={{
+      lang,
+      dark,
+      tr: t[lang],
+      toggleLang: () => setLang(l => l === 'bg' ? 'en' : 'bg'),
+      toggleDark: () => setDark(d => !d),
+    }}>
       {children}
-    </LanguageContext.Provider>
+    </Ctx.Provider>
   )
 }
 
-export const useLang = () => useContext(LanguageContext)
+export const useLang = () => useContext(Ctx)

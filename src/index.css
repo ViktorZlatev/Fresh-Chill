@@ -1,113 +1,95 @@
 @import "tailwindcss";
 
+/* ── Dark mode via .dark class on <html> ── */
+@variant dark (&:where(.dark, .dark *));
+
+/* ── Design tokens ── */
 @theme {
-  --color-fresh-50: #f0fdf4;
-  --color-fresh-100: #dcfce7;
-  --color-fresh-200: #bbf7d0;
-  --color-fresh-300: #86efac;
   --color-fresh-400: #4ade80;
   --color-fresh-500: #22c55e;
   --color-fresh-600: #16a34a;
-  --color-fresh-700: #15803d;
-
-  --color-chill-50: #f0f9ff;
-  --color-chill-100: #e0f2fe;
-  --color-chill-200: #bae6fd;
+  --color-zest-400:  #fb923c;
+  --color-zest-500:  #f97316;
   --color-chill-300: #7dd3fc;
   --color-chill-400: #38bdf8;
-  --color-chill-500: #0ea5e9;
-  --color-chill-600: #0284c7;
-
-  --color-zest-50: #fff7ed;
-  --color-zest-100: #ffedd5;
-  --color-zest-200: #fed7aa;
-  --color-zest-300: #fdba74;
-  --color-zest-400: #fb923c;
-  --color-zest-500: #f97316;
-  --color-zest-600: #ea580c;
-
-  --font-heading: 'Lora', Georgia, serif;
-  --font-body: 'Raleway', system-ui, sans-serif;
+  --color-mango:     #fbbf24;
+  --color-blush:     #f472b6;
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --font-sans:    'Inter', system-ui, sans-serif;
 }
 
-* {
-  scroll-behavior: smooth;
+/* ── Light / dark CSS variables ── */
+:root {
+  --bg:       #F7F4EF;
+  --bg-alt:   #FFFFFF;
+  --card:     #FFFFFF;
+  --ink:      #111110;
+  --ink-2:    #6B6862;
+  --ink-3:    #AEABA6;
+  --bd:       rgba(17, 17, 16, 0.09);
+  --fresh:    #22c55e;
+  --zest:     #f97316;
+  --chill:    #38bdf8;
 }
+
+html.dark {
+  --bg:       #0D0D0C;
+  --bg-alt:   #141413;
+  --card:     #1C1C1A;
+  --ink:      #F2EDE4;
+  --ink-2:    #C0BCB5;
+  --ink-3:    #888480;
+  --bd:       rgba(240, 236, 229, 0.11);
+  --fresh:    #4ade80;
+  --zest:     #fb923c;
+  --chill:    #7dd3fc;
+}
+
+/* ── Base ── */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
 
 body {
-  font-family: var(--font-body);
-  background-color: var(--color-fresh-50);
-  color: #1a2e1a;
+  font-family: var(--font-sans);
+  background: var(--bg);
+  color: var(--ink);
   overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background 0.4s ease, color 0.4s ease;
 }
 
-h1, h2, h3, h4 {
-  font-family: var(--font-heading);
+/* Film grain overlay */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  pointer-events: none;
+  opacity: 0.038;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-@keyframes gradientShift {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
-}
+h1, h2, h3, h4 { font-family: var(--font-display); }
 
-@keyframes float {
-  0%, 100% { transform: translateY(0px) rotate(0deg); }
-  33% { transform: translateY(-18px) rotate(5deg); }
-  66% { transform: translateY(-8px) rotate(-3deg); }
+/* Parallax photo utility */
+@keyframes kenBurns {
+  from { transform: scale(1.0); }
+  to   { transform: scale(1.05); }
 }
+.photo-kb { animation: kenBurns 12s ease-in-out infinite alternate; }
 
-@keyframes floatSlow {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-12px); }
-}
-
-@keyframes pulse-ring {
-  0% { transform: scale(0.9); opacity: 1; }
-  100% { transform: scale(1.8); opacity: 0; }
-}
-
-@keyframes shimmer {
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
-}
-
-.animate-gradient {
-  background-size: 300% 300%;
-  animation: gradientShift 10s ease infinite;
-}
-
-.animate-float {
-  animation: float 6s ease-in-out infinite;
-}
-
-.animate-float-slow {
-  animation: floatSlow 8s ease-in-out infinite;
-}
-
-.animate-pulse-ring {
-  animation: pulse-ring 2s ease-out infinite;
-}
-
-.menu-scrollbar::-webkit-scrollbar {
-  height: 4px;
-}
-.menu-scrollbar::-webkit-scrollbar-track {
-  background: transparent;
-}
-.menu-scrollbar::-webkit-scrollbar-thumb {
-  background: var(--color-fresh-300);
-  border-radius: 9999px;
+/* Loader exit */
+@keyframes loaderSlideUp {
+  from { transform: translateY(0); }
+  to   { transform: translateY(-100%); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-gradient,
-  .animate-float,
-  .animate-float-slow,
-  .animate-pulse-ring {
-    animation: none;
-  }
+  .photo-kb { animation: none; }
   * {
     transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
   }
 }

@@ -1,80 +1,107 @@
-import { motion } from 'framer-motion'
 import { MapPin } from 'lucide-react'
+import { useLang } from '../context/LanguageContext'
 
 const InstagramIcon = () => (
-  <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
-    <circle cx="12" cy="12" r="4"/>
-    <circle cx="17.5" cy="6.5" r="0.5" fill="currentColor" stroke="none"/>
+  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+    <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+    <circle cx="12" cy="12" r="4" />
+    <circle cx="17.5" cy="6.5" r="0.5" fill="currentColor" stroke="none" />
   </svg>
 )
 
 const FacebookIcon = () => (
-  <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor">
-    <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>
+  <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor">
+    <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
   </svg>
 )
-import { useLang } from '../context/LanguageContext'
 
 export default function Footer() {
   const { tr } = useLang()
   const year = new Date().getFullYear()
 
   const links = [
-    { href: '#about', label: tr.nav.about },
-    { href: '#menu', label: tr.nav.menu },
-    { href: '#gallery', label: tr.nav.gallery },
+    { href: '#about',    label: tr.nav.about    },
+    { href: '#menu',     label: tr.nav.menu     },
+    { href: '#gallery',  label: tr.nav.gallery  },
     { href: '#location', label: tr.nav.location },
   ]
 
-  const scrollTo = (href) =>
-    document.querySelector(href)?.scrollIntoView({ behavior: 'smooth' })
-
   return (
-    <footer className="bg-gray-900 text-white">
-      <div className="max-w-5xl mx-auto px-4 py-14">
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-10 mb-10">
+    <footer style={{ background: '#0A0A09' }}>
+      <div className="max-w-6xl mx-auto px-6 sm:px-10 pt-16 pb-10">
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-12 mb-16">
+
           {/* Brand */}
           <div>
-            <h3 className="font-heading text-2xl font-bold mb-3">
-              <span className="text-fresh-400">Fresh</span>
-              <span className="text-zest-400 mx-1">&</span>
-              <span className="text-chill-300">Chill</span>
+            <h3
+              className="mb-3 leading-none"
+              style={{ fontFamily: 'Cormorant Garamond, Georgia, serif', fontSize: '1.25rem', fontWeight: 500 }}
+            >
+              <span style={{ color: '#4ade80' }}>Fresh</span>
+              <span style={{ color: '#fb923c', margin: '0 2px' }}>&</span>
+              <span style={{ color: '#7dd3fc' }}>Chill</span>
             </h3>
-            <p className="text-gray-400 text-sm leading-relaxed">{tr.footer.tagline}</p>
-            <div className="flex items-center gap-3 mt-4">
-              <a
-                href="https://instagram.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center hover:bg-fresh-500 transition-colors duration-200 cursor-pointer"
-                aria-label="Instagram"
-              >
-                <InstagramIcon />
-              </a>
-              <a
-                href="https://facebook.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center hover:bg-fresh-500 transition-colors duration-200 cursor-pointer"
-                aria-label="Facebook"
-              >
-                <FacebookIcon />
-              </a>
+            <p
+              className="mb-5 font-light leading-relaxed"
+              style={{
+                fontSize: '13px',
+                color: 'rgba(255,255,255,0.28)',
+                maxWidth: '200px',
+                fontFamily: 'Inter, sans-serif',
+              }}
+            >
+              {tr.footer.tagline}
+            </p>
+            <div className="flex items-center gap-3">
+              {[
+                { href: 'https://instagram.com', Icon: InstagramIcon, label: 'Instagram' },
+                { href: 'https://facebook.com',  Icon: FacebookIcon,  label: 'Facebook'  },
+              ].map(({ href, Icon, label }) => (
+                <a
+                  key={label}
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={label}
+                  className="w-8 h-8 flex items-center justify-center transition-all duration-200"
+                  style={{
+                    border: '1px solid rgba(255,255,255,0.1)',
+                    borderRadius: '2px',
+                    color: 'rgba(255,255,255,0.4)',
+                  }}
+                  onMouseEnter={e => {
+                    e.currentTarget.style.borderColor = 'rgba(255,255,255,0.3)'
+                    e.currentTarget.style.color = 'rgba(255,255,255,0.75)'
+                  }}
+                  onMouseLeave={e => {
+                    e.currentTarget.style.borderColor = 'rgba(255,255,255,0.1)'
+                    e.currentTarget.style.color = 'rgba(255,255,255,0.4)'
+                  }}
+                >
+                  <Icon />
+                </a>
+              ))}
             </div>
           </div>
 
           {/* Navigation */}
           <div>
-            <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-4">
-              {tr.footer.links}
+            <p
+              className="uppercase tracking-[0.2em] mb-5"
+              style={{ fontSize: '9px', color: 'rgba(255,255,255,0.25)', fontFamily: 'Inter, sans-serif' }}
+            >
+              {tr.footer.nav}
             </p>
-            <ul className="space-y-2.5">
+            <ul className="space-y-3">
               {links.map(link => (
                 <li key={link.href}>
                   <button
-                    onClick={() => scrollTo(link.href)}
-                    className="text-sm text-gray-400 hover:text-white transition-colors duration-200 cursor-pointer"
+                    onClick={() => document.querySelector(link.href)?.scrollIntoView({ behavior: 'smooth' })}
+                    className="transition-colors duration-200 cursor-pointer font-light"
+                    style={{ fontSize: '13px', color: 'rgba(255,255,255,0.35)', fontFamily: 'Inter, sans-serif' }}
+                    onMouseEnter={e => e.target.style.color = 'rgba(255,255,255,0.75)'}
+                    onMouseLeave={e => e.target.style.color = 'rgba(255,255,255,0.35)'}
                   >
                     {link.label}
                   </button>
@@ -85,18 +112,42 @@ export default function Footer() {
 
           {/* Contact */}
           <div>
-            <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-4">
+            <p
+              className="uppercase tracking-[0.2em] mb-5"
+              style={{ fontSize: '9px', color: 'rgba(255,255,255,0.25)', fontFamily: 'Inter, sans-serif' }}
+            >
               {tr.footer.contact}
             </p>
-            <div className="flex items-start gap-2.5 text-sm text-gray-400">
-              <MapPin size={16} className="flex-shrink-0 mt-0.5 text-fresh-400" />
-              <span className="leading-relaxed">{tr.location.address}</span>
+            <div
+              className="flex items-start gap-2 font-light leading-relaxed"
+              style={{ fontSize: '13px', color: 'rgba(255,255,255,0.35)', fontFamily: 'Inter, sans-serif' }}
+            >
+              <MapPin
+                size={12}
+                strokeWidth={1.5}
+                style={{ flexShrink: 0, marginTop: '2px', color: '#4ade80' }}
+              />
+              <span>{tr.location.address}</span>
             </div>
           </div>
         </div>
 
-        <div className="border-t border-white/10 pt-6 text-center text-xs text-gray-600">
-          © {year} Fresh & Chill. {tr.footer.rights}
+        <div
+          className="pt-7 flex flex-col sm:flex-row items-center justify-between gap-2"
+          style={{ borderTop: '1px solid rgba(255,255,255,0.05)' }}
+        >
+          <span
+            className="tracking-wide"
+            style={{ fontSize: '10px', color: 'rgba(255,255,255,0.2)', fontFamily: 'Inter, sans-serif' }}
+          >
+            © {year} Fresh &amp; Chill — {tr.footer.rights}
+          </span>
+          <span
+            className="tracking-wide italic font-light"
+            style={{ fontSize: '10px', color: 'rgba(255,255,255,0.2)', fontFamily: 'Cormorant Garamond, Georgia, serif' }}
+          >
+            if you DREAM it you can DO it
+          </span>
         </div>
       </div>
     </footer>
