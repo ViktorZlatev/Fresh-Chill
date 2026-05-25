@@ -64,7 +64,7 @@ export default function Gallery() {
           </h2>
         </motion.div>
 
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-2 auto-rows-42.5 md:auto-rows-55">
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-2 auto-rows-[170px] md:auto-rows-[220px]">
           {photos.map((p, i) => (
             <motion.div
               key={i}
